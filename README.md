@@ -119,6 +119,4 @@ downloaded and rebuilt files are identical to those used for the reported result
 * PM2.5: contains modified Copernicus Atmosphere Monitoring Service information (2018-2023). Neither the European
   Commission nor ECMWF is responsible for any use that may be made of the Copernicus information or data it contains.
 * COVID-19 deaths: Our World in Data (`owid/covid-19-data`), CC BY 4.0.
-=======
-# QGAM_sVQGAM_QST
->>>>>>> 1911a00152636e582a8a858ca15ee997224e1c86
+
