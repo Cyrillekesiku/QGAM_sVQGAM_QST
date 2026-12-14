@@ -1,0 +1,65 @@
+\documentclass[border=3pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc,fit,backgrounds}
+\definecolor{enc}{HTML}{EB6834}
+\definecolor{var}{HTML}{2A78D6}
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{ink2}{HTML}{4D4D4D}
+\definecolor{grid}{HTML}{E6E6E6}
+\definecolor{lik}{HTML}{008300}
+\begin{document}
+\footnotesize
+\begin{tikzpicture}[
+  >={Stealth[length=4pt]}, line width=0.5pt,
+  cov/.style={draw=ink2, rounded corners=2pt, text width=2.55cm, minimum height=0.48cm, align=left, font=\scriptsize, anchor=west},
+  enc/.style={draw=enc, fill=enc!10, rounded corners=2pt, minimum width=1.25cm, minimum height=0.48cm, font=\scriptsize},
+  pqc/.style={draw=var, fill=var!8, rounded corners=2pt, minimum width=1.75cm, minimum height=0.48cm, font=\scriptsize},
+  cen/.style={draw=ink2, rounded corners=2pt, minimum width=1.35cm, minimum height=0.48cm, font=\scriptsize},
+  box/.style={draw=ink2, rounded corners=2pt, align=center, font=\scriptsize, inner sep=3pt},
+  arr/.style={->, draw=ink2}
+]
+\foreach \i/\lab/\e in {1/{Week of year (cyclic)}/{$\tilde{x}=2\pi(w-1)/W$},
+                       2/{Temperature, week $t^{\ast}$}/{min--max},
+                       3/{Temperature, lagged}/{min--max},
+                       4/{PM$_{2.5}$, week $t^{\ast}$}/{min--max},
+                       5/{COVID-19 deaths, $t\!-\!1$}/{min--max}} {
+  \node[cov] (x\i) at (0,-0.62*\i) {\lab};
+  \node[enc, minimum width=2.35cm] (e\i) at (4.45,-0.62*\i) {\e};
+  \node[pqc, minimum width=2.5cm] (q\i) at (7.3,-0.62*\i) {PQC$_\i$: $f_\i(\tilde{x};\bm{\theta}_\i,\bm{w}_\i)$};
+  \node[cen] (c\i) at (9.85,-0.62*\i) {$f_\i-\bar f_\i$};
+  \draw[arr] (x\i) -- (e\i); \draw[arr] (e\i) -- (q\i); \draw[arr] (q\i) -- (c\i);
+}
+\node[font=\scriptsize\bfseries, text=ink2, above=0.06cm of x1.north west, anchor=south west] {Covariates $x_{jt}$};
+\node[font=\scriptsize\bfseries, text=enc, above=0.06cm of e1] {Angle map};
+\node[font=\scriptsize\bfseries, text=var, above=0.06cm of q1] {Quantum smoothers};
+\node[font=\scriptsize\bfseries, text=ink2, above=0.06cm of c1] {Centring};
+\node[circle, draw=ink, minimum size=0.55cm, font=\normalsize] (S) at (11.65,-1.86) {$\Sigma$};
+\foreach \i in {1,...,5} { \draw[arr] (c\i.east) -- (S); }
+\node[box, anchor=south] (off) at (12.95,-0.8) {offset $o_t=\log P_t$\\[2pt]$b_0+\bm\beta^{\!\top}\bm z_t$ (trend)};
+\draw[arr] (off.south west) -- (S.north east);
+\node[box, right=0.5cm of S] (st) {$s_t$};
+\draw[arr] (S) -- (st);
+\node[box, right=0.35cm of st] (eta) {$\eta_t=\log\mu_t$};
+\draw[arr] (st) -- (eta);
+\node[box, draw=ink2, text width=3.3cm, anchor=north] (ar) at ($(eta.south)+(0,-0.45)$) {AR(1) working residual\\$\phi\,[\log(y_{t-1}+\tfrac12)-s_{t-1}]$};
+\draw[arr] (ar) -- (eta);
+\node[box, draw=lik, right=0.45cm of eta, text width=2.25cm] (nb) {$y_t\sim\mathrm{NB}(\mu_t,\alpha)$\\[1pt]$\mathrm{Var}\,y_t=\mu_t+\alpha\mu_t^2$};
+\draw[arr] (eta) -- (nb);
+% roughness block
+\node[box, draw=var, text width=7.6cm, anchor=north west] (pen) at (3.3,-3.75) {%
+  \textbf{Exact roughness penalty.} Each PQC$_j$ is evaluated at the $2K+1$ angles $u_k=2\pi k/(2K+1)$;
+  the DFT returns its Fourier coefficients $\bm c_j$ exactly (theorem 2) and
+  $J[f_j]=\tfrac{1}{|D_j|}\!\int_{D_j}\! (f_j'')^2=\bm c_j^{\dagger}M_j\bm c_j$.};
+\draw[arr, dashed] (q5.south) -- (q5.south |- pen.north);
+\node[box, draw=lik, text width=6.0cm, anchor=north west, align=center] (loss) at (13.3,-3.55) {%
+  \textbf{sVQ-GAM objective}\\[1pt]
+  \mbox{$\mathcal{L}=-\frac{1}{n}\sum_{t=2}^{M}\log p(y_t\,|\,\mu_t,\alpha)+\lambda\sum_j J[f_j]$}\\[3pt]
+  $\lambda$ by forward validation (\mbox{$\lambda=0$}: unpenalized VQ-GAM)\\ Adam, exact gradients; 5-seed ensemble};
+\draw[arr, dashed] (pen.east) -- (pen.east -| loss.west);
+\draw[arr, dashed] (nb.south) -- (nb.south |- loss.north);
+\end{tikzpicture}
+\end{document}

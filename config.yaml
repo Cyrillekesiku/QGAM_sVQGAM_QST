@@ -1,0 +1,62 @@
+# Settings of every experiment, for reference. The scripts hold their own copies of these values;
+# this file documents them in one place and is not read by the code.
+data:
+  years: [2018, 2023]
+  altitude_strata_m: {low: [null, 300], mid: [300, 800], high: [800, null]}
+  stratum_assignment: median over 2018-2023 of weekly mean station altitude
+  population_denominator: linear interpolation of 1 January counts
+protocols:
+  operational: {temperature: "t-1", temperature_lagged: "mean t-2..t-4", pm25: "t-1", lyme_weather: "m-1"}
+  conditional: {temperature: "t", temperature_lagged: "mean t-1..t-3", pm25: "t", lyme_weather: "m"}
+evaluation:
+  design: rolling origin, expanding window, horizon 1
+  test_years: {low: [2021, 2022, 2023], mid: [2021, 2022, 2023], high: [2021, 2022, 2023],
+               slovenska_bistrica: [2020, 2021, 2022], podravje: [2019, 2020]}
+  validation_block: {mortality_weeks: 26, lyme_months: 12}
+vqgam:
+  qubits_N: 3
+  reuploadings_L: 2
+  fourier_degree_K: 6
+  encoding_margin_delta: pi/10
+  likelihood: negative binomial (NB2), log link, population offset
+  ar1_working_residual: true
+  lambda_grid: [1.0e-3, 1.0e-2, 1.0e-1, 1.0, 10.0, 100.0]   # extended by one decade while the minimum is at an edge (bounds 1e-6, 1e6)
+  optimizer: {name: Adam, lr: 0.03, schedule: cosine to 1e-3, epochs: 700, lambda_search_epochs: 400}
+  seeds: [0, 1, 2, 3, 4]
+  predictive_draws: 4000
+twins:
+  fourier_gam: {K: 6, seeds: [0]}
+  pspline_gam: {basis: cubic B-spline, n_basis: 12, cyclic_for_season: true}
+inference:
+  diebold_mariano: {variance: Newey-West Bartlett, lag: "floor(4 (n/100)^(2/9))", correction: HLN, multiplicity: Holm}
+  block_bootstrap: {type: circular moving block, block_weeks: 8, block_months: 3, resamples: 5000}
+  equivalence_margin_percent: 5
+  response_bootstrap: {block_weeks: 26, block_months: 12, replicates_vqgam: {mortality: 30, lyme: 60}, replicates_pspline: 100,
+                      replicates_fourier_at_svq_lambda: 1000}
+excess:
+  baselines: [pre-pandemic, pre-pandemic+2023, pre-pandemic+2023+trend]
+  lambda_grid: [1.0e-2, 1.0e-1, 1.0, 10.0, 100.0, 1.0e3, 1.0e4]
+noise:
+  shots: [64, 256, 1024, 4096, 16384]
+  depolarizing_p2: [1.0e-3, 3.0e-3, 1.0e-2, 3.0e-2]
+  p1_over_p2: 0.1
+  readout_error: 0.01
+external_validation:
+  datasets: {england_wales: [north_east, north_west, yorkshire, east_midlands, west_midlands, east, london,
+                             south_east, south_west, wales], chicago: [chicago]}
+  sources: {england_wales: "regEngWales.csv (Gasparrini et al. 2012)", chicago: "chicagoNMMAPS (R package dlnm)"}
+  aggregation: ISO weeks, complete weeks only; deaths summed, environmental variables averaged
+  outcome: weekly death count (no population denominator; offset 0; linear trend)
+  smooth_covariates:
+    england_wales: {operational: [season, TM_l1, TM_l24], conditional: [season, TM, TM_l13]}
+    chicago: {operational: [season, TM_l1, TM_l24, PM10_l1, O3_l1], conditional: [season, TM, TM_l13, PM10, O3]}
+  test_years: {england_wales: [2003, 2004, 2005, 2006], chicago: [1995, 1996, 1997, 1998, 1999, 2000]}
+  models_and_settings: identical to the main benchmark (vqgam, twins, comparators, evaluation)
+  random_streams: one per (dataset, test year), seed [2024, year]
+device_noise:
+  backends: [FakeTorino (Heron r1, CZ), FakeBrisbane (Eagle r3, ECR)]   # qiskit-ibm-runtime calibration snapshots
+  transpiler: {optimization_level: 3, seed_transpiler: 7}
+  shots: 4096
+  strategies: [direct (one circuit per input), nodes (2K+1 = 13 circuits per smoother + trigonometric interpolation)]
+  post_processing: [raw, tensored readout-error inversion, readout inversion + affine NB-GLM recalibration]
+  cases: [low 2023 conditional, slovenska_bistrica 2022 conditional, ew_london 2006 operational]

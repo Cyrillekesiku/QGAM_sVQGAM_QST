@@ -1,0 +1,34 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{amsmath,amssymb,bm}
+\usepackage{tikz}
+\usetikzlibrary{quantikz2}
+\definecolor{enc}{HTML}{EB6834}
+\definecolor{var}{HTML}{2A78D6}
+\definecolor{ink}{HTML}{1A1A1A}
+\definecolor{wfill}{HTML}{EEF4FC}
+\definecolor{sfill}{HTML}{FDF0EA}
+\tikzset{
+  V/.style={draw=var, fill=white, line width=0.6pt, rounded corners=1pt, minimum width=1.05cm, inner sep=1.5pt},
+  E/.style={draw=enc, fill=enc!12, line width=0.6pt, rounded corners=1pt, inner sep=1.5pt},
+}
+\newcommand{\Rot}[2]{\gate[style=V]{R(\bm{\theta}_{#1,#2})}}
+\newcommand{\Enc}{\gate[style=E]{R_y(\tilde{x})}}
+\begin{document}
+\footnotesize
+\begin{quantikz}[row sep={0.72cm,between origins}, column sep=0.34cm, wire types={q,q,q}]
+\lstick{$\ket{0}$} & \Rot{0}{0}\gategroup[3,steps=4,style={rounded corners,fill=wfill,draw=var!50,inner xsep=2pt},background,label style={label position=above,anchor=south,yshift=-0.05cm}]{$W_0(\bm{\theta}_0)$}
+  & \ctrl{1} & & \targ{}
+  & \Enc\gategroup[3,steps=1,style={rounded corners,fill=sfill,draw=enc!60,inner xsep=1pt},background,label style={label position=above,anchor=south,yshift=-0.05cm}]{$S(\tilde{x})$}
+  & \Rot{1}{0}\gategroup[3,steps=4,style={rounded corners,fill=wfill,draw=var!50,inner xsep=2pt},background,label style={label position=above,anchor=south,yshift=-0.05cm}]{$W_1(\bm{\theta}_1)$}
+  & \ctrl{1} & & \targ{}
+  & \Enc\gategroup[3,steps=1,style={rounded corners,fill=sfill,draw=enc!60,inner xsep=1pt},background,label style={label position=above,anchor=south,yshift=-0.05cm}]{$S(\tilde{x})$}
+  & \Rot{2}{0}\gategroup[3,steps=4,style={rounded corners,fill=wfill,draw=var!50,inner xsep=2pt},background,label style={label position=above,anchor=south,yshift=-0.05cm}]{$W_2(\bm{\theta}_2)$}
+  & \ctrl{1} & & \targ{}
+  & \meter{} & \setwiretype{c}\rstick{$w_{0}\,\langle Z_0\rangle$} \\
+\lstick{$\ket{0}$} & \Rot{0}{1} & \targ{} & \ctrl{1} & & \Enc & \Rot{1}{1} & \targ{} & \ctrl{1} & & \Enc & \Rot{2}{1} & \targ{} & \ctrl{1} & & \meter{} & \setwiretype{c}\rstick{$w_{1}\,\langle Z_1\rangle$} \\
+\lstick{$\ket{0}$} & \Rot{0}{2} & & \targ{} & \ctrl{-2} & \Enc & \Rot{1}{2} & & \targ{} & \ctrl{-2} & \Enc & \Rot{2}{2} & & \targ{} & \ctrl{-2} & \meter{} & \setwiretype{c}\rstick{$w_{2}\,\langle Z_2\rangle$}
+\end{quantikz}
+\end{document}

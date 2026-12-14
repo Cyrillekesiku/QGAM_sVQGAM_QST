@@ -1,0 +1,36 @@
+\documentclass[border=2pt]{standalone}
+\usepackage[T1]{fontenc}
+\usepackage{helvet}
+\renewcommand{\familydefault}{\sfdefault}
+\usepackage{graphicx,amsmath,bm}
+\usepackage{tikz}
+\usetikzlibrary{quantikz2}
+\definecolor{var}{HTML}{2A78D6}
+\definecolor{ink2}{HTML}{4D4D4D}
+\begin{document}
+\begin{tikzpicture}
+\node[anchor=north west, inner sep=0] (A) at (0,0) {\includegraphics[width=18.0cm]{fig2a_architecture.pdf}};
+\node[anchor=north west, font=\bfseries\large] at (-0.25,0.15) {a};
+\node[anchor=north west, inner sep=0] (B) at (0,-6.7) {\includegraphics[width=13.2cm]{fig2b_svqgam_circuit.pdf}};
+\node[anchor=north west, font=\bfseries\large] at (-0.25,-6.55) {b};
+\node[anchor=north west, font=\bfseries\large] at (13.45,-6.55) {c};
+\node[anchor=north west, inner sep=0] at (13.7,-6.9) {%
+\footnotesize
+\begin{quantikz}[column sep=0.12cm]
+ & \gate[style={draw=var,fill=white}]{R(\bm\theta)} & \qw
+\end{quantikz}\;$=$\;
+\begin{quantikz}[column sep=0.2cm]
+ & \gate{R_z(\theta_1)} & \gate{R_y(\theta_2)} & \gate{R_z(\theta_3)} & \qw
+\end{quantikz}};
+\node[anchor=north west, font=\footnotesize, align=left, text=ink2] at (13.7,-7.9) {%
+\begin{tabular}{@{}l@{}}
+$N=3$ qubits, $L=2$ re-uploadings\\
+Fourier degree $K=NL=6$\\
+$3N(L+1)+N=30$ parameters\\
+9 CNOT (ring), 6 encoding gates\\
+one measurement basis ($Z^{\otimes 3}$)\\
+$2K+1=13$ evaluations per\\
+\quad exact roughness penalty
+\end{tabular}};
+\end{tikzpicture}
+\end{document}
