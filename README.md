@@ -1,4 +1,4 @@
-<<<<<<< HEAD
+
 # Quantum circuits as penalized smoothers
 
 > **Quantum circuits as penalized smoothers: exact spectral regularization and classical equivalence of variational
